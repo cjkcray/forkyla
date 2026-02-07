@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrabDate: Padala ng Pagmamahal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            padding-bottom: 80px;
+            max-width: 480px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            background: #00B14F;
+            color: white;
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0.9;
+            margin-bottom: 4px;
+        }
+
+        .header .location {
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Hero Profile Section */
+        .hero-section {
+            background: white;
+            padding: 32px 20px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .profile-image-container {
+            margin-bottom: 16px;
+        }
+
+        .profile-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #00B14F;
+            box-shadow: 0 4px 12px rgba(0,177,79,0.2);
+        }
+
+        .verified-badge {
+            margin-top: 12px;
+        }
+
+        .verified-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .rating {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #00B14F;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Menu Section */
+        .menu-section {
+            padding: 0 12px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            padding: 16px 8px 12px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            position: relative;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .item-description {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        .item-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #00B14F;
+        }
+
+        .item-price-label {
+            font-size: 12px;
+            color: #999;
+            text-decoration: line-through;
+        }
+
+        .add-btn {
+            background: white;
+            color: #00B14F;
+            border: 2px solid #00B14F;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 12px;
+        }
+
+        .add-btn:hover {
+            background: #00B14F;
+            color: white;
+            transform: scale(1.02);
+        }
+
+        .add-btn.added {
+            background: #00B14F;
+            color: white;
+        }
+
+        .remove-btn {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        /* Floating Basket */
+        .basket-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 480px;
+            margin: 0 auto;
+            background: #00B14F;
+            color: white;
+            padding: 16px 20px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.15);
+            z-index: 101;
+        }
+
+        .basket-bar.active {
+            display: flex;
+        }
+
+        .basket-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .basket-icon {
+            font-size: 24px;
+        }
+
+        .basket-count {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .checkout-btn {
+            background: white;
+            color: #00B14F;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .checkout-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 400px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .receipt-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px dashed #e0e0e0;
+        }
+
+        .receipt-line:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 18px;
+            color: #00B14F;
+            padding-top: 16px;
+        }
+
+        .receipt-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .receipt-value {
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .order-btn {
+            width: 100%;
+            background: #00B14F;
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+
+        .order-btn:hover {
+            transform: scale(1.02);
+        }
+
+        /* Rider Found */
+        .rider-found {
+            text-align: center;
+        }
+
+        .rider-found img {
+            width: 120px;
+            height: 120px;
+            margin: 20px auto;
+            display: block;
+        }
+
+        .rider-message {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #333;
+            margin-top: 16px;
+        }
+
+        .rider-message strong {
+            color: #00B14F;
+        }
+
+        .heart-emoji {
+            font-size: 48px;
+            margin: 20px 0;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>Deliver to:</h1>
+        <div class="location">Kyla M. Cornejo ❤️</div>
+    </div>
+
+    <!-- Hero Profile Section -->
+    <div class="hero-section">
+        <div class="profile-image-container">
+            <!-- 🔥 REPLACE THIS IMAGE URL WITH YOUR OWN PHOTO 🔥 -->
+            <img src="https://customer-assets.emergentagent.com/job_love-delivery/artifacts/y796bee5_589968935_2222954068194172_3410028354802482008_n.jpg" 
+                 alt="Boyfriend Profile" 
+                 class="profile-image">
+        </div>
+        <div class="verified-badge">
+            <div class="verified-text">✓ Verified Boyfriend Material</div>
+            <div class="rating">5.0 ⭐ (1M+ Reviews)</div>
+        </div>
+    </div>
+
+    <!-- Menu Section -->
+    <div class="menu-section">
+        <div class="section-title">💚 Valentine's Special Menu</div>
+
+        <!-- Item 1 -->
+        <div class="menu-item" data-item-id="1">
+            <div class="item-info">
+                <div class="item-name">Valentine's Date</div>
+                <div class="item-description">Unli-kwentuhan and good food. Perfect romantic dinner setup with your favorite person.</div>
+                <div class="item-price">₱0.00 <span class="item-price-label">(My Treat)</span></div>
+            </div>
+            <button class="add-btn" onclick="addToCart(1, 'Valentine\'s Date')">
+                <span>➕</span> Add to Cart
+            </button>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="menu-item" data-item-id="2">
+            <div class="item-info">
+                <div class="item-name">Movie Marathon Package</div>
+                <div class="item-description">Holding hands included. Netflix and chill with unlimited cuddles and snacks.</div>
+                <div class="item-price">₱0.00</div>
+            </div>
+            <button class="add-btn" onclick="addToCart(2, 'Movie Marathon Package')">
+                <span>➕</span> Add to Cart
+            </button>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="menu-item" data-item-id="3">
+            <div class="item-info">
+                <div class="item-name">Boyfriend for Hire (Premium)</div>
+                <div class="item-description">Limited edition. Mabait, medyo cute. Exclusive Valentine's offer!</div>
+                <div class="item-price">₱0.00</div>
+            </div>
+            <button class="add-btn" onclick="addToCart(3, 'Boyfriend for Hire (Premium)')">
+                <span>➕</span> Add to Cart
+            </button>
+        </div>
+    </div>
+
+    <!-- Floating Basket Bar -->
+    <div class="basket-bar" id="basketBar">
+        <div class="basket-info">
+            <div class="basket-icon">🛒</div>
+            <div class="basket-count" id="basketCount">0 items</div>
+        </div>
+        <button class="checkout-btn" onclick="showCheckout()">View Basket</button>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content">
+            <div class="modal-header">💚 Your Order Receipt</div>
+            <div id="orderItems"></div>
+            <div class="receipt-line">
+                <span class="receipt-label">Subtotal:</span>
+                <span class="receipt-value">Pagmamahal</span>
+            </div>
+            <div class="receipt-line">
+                <span class="receipt-label">Delivery Fee:</span>
+                <span class="receipt-value">Isang Kiss</span>
+            </div>
+            <div class="receipt-line">
+                <span class="receipt-label">Total:</span>
+                <span class="receipt-value">Forever</span>
+            </div>
+            <button class="order-btn" onclick="placeOrder()">Place Order</button>
+        </div>
+    </div>
+
+    <!-- Rider Found Modal -->
+    <div class="modal" id="riderModal">
+        <div class="modal-content">
+            <div class="rider-found">
+                <div class="modal-header">🎉 Rider Found!</div>
+                <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbmV3dGdyeGtqZnBjOGsyN3JvZXFiMmx4dGQ3YjZxZHBzN3JiMHNhZyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/3o7TKP9ln2Dr6ze6f6/giphy.gif" 
+                     alt="Delivery Rider">
+                <span class="heart-emoji">💖</span>
+                <div class="rider-message">
+                    <strong>Yey! Papunta na ang Rider mo (Ako 'yun).</strong><br><br>
+                    See you sa Feb 14! 🛵💨<br><br>
+                    Prepare yourself for the best Valentine's Day ever! 💚
+                </div>
+                <button class="order-btn" onclick="closeRiderModal()" style="margin-top: 24px;">Sige, Hintayin kita! 💕</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+
+        function addToCart(itemId, itemName) {
+            const itemIndex = cart.findIndex(item => item.id === itemId);
+            
+            if (itemIndex > -1) {
+                // Blocker: Try to remove
+                alert('Bawal mag-cancel! Luto na yung feelings ko. 😤💔');
+                return;
+            }
+
+            cart.push({ id: itemId, name: itemName });
+            updateBasket();
+            
+            // Update button appearance
+            const btn = document.querySelector(`[data-item-id="${itemId}"] .add-btn`);
+            btn.classList.add('added');
+            btn.innerHTML = '<span>✓</span> Added';
+        }
+
+        function updateBasket() {
+            const basketBar = document.getElementById('basketBar');
+            const basketCount = document.getElementById('basketCount');
+            
+            if (cart.length > 0) {
+                basketBar.classList.add('active');
+                basketCount.textContent = `${cart.length} item${cart.length > 1 ? 's' : ''}`;
+            } else {
+                basketBar.classList.remove('active');
+            }
+        }
+
+        function showCheckout() {
+            const modal = document.getElementById('checkoutModal');
+            const orderItems = document.getElementById('orderItems');
+            
+            // Build order items list
+            let itemsHTML = '';
+            cart.forEach(item => {
+                itemsHTML += `
+                    <div class="receipt-line">
+                        <span class="receipt-label">${item.name}</span>
+                        <span class="receipt-value">💚</span>
+                    </div>
+                `;
+            });
+            
+            orderItems.innerHTML = itemsHTML;
+            modal.classList.add('active');
+        }
+
+        function placeOrder() {
+            const checkoutModal = document.getElementById('checkoutModal');
+            const riderModal = document.getElementById('riderModal');
+            
+            checkoutModal.classList.remove('active');
+            
+            // Small delay for smooth transition
+            setTimeout(() => {
+                riderModal.classList.add('active');
+            }, 300);
+        }
+
+        function closeRiderModal() {
+            const riderModal = document.getElementById('riderModal');
+            riderModal.classList.remove('active');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('checkoutModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+            }
+        });
+
+        // Prevent closing rider modal by clicking outside (force them to click the button)
+        document.getElementById('riderModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                // Do nothing - must click the button
+                alert('Hindi pwedeng i-cancel! Naka-motor na ako! 🛵💨');
+            }
+        });
+    </script>
+</body>
+</html>
